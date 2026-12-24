@@ -1,0 +1,7 @@
+{
+  "minLines": 10,
+  "minTokens": 70,
+  "threshold": 1,
+  "reporters": ["console"],
+  "silent": true
+}

@@ -1,0 +1,294 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// The workflow itself only runs on GitHub; these pin the parts of it that keep a release safe, and the commands it
+// calls in scripts/release.mjs.
+const workflow = readFileSync(".github/workflows/release.yml", "utf8");
+const ci = readFileSync(".github/workflows/ci.yml", "utf8");
+const steps = workflow.split(/\n {6}- /).slice(1);
+const stepNamed = (name: string) => steps.find((step) => step.startsWith(`name: ${name}`)) ?? "";
+
+const cli = (args: string[], input: string) =>
+  execFileSync(process.execPath, ["scripts/release.mjs", ...args], { input, encoding: "utf8" });
+
+describe("the release workflow", () => {
+  const jobs = ci.split(/\n(?= {2}[a-z][a-z0-9-]*:\n)/);
+  const jobNamed = (name: string) => jobs.find((job) => job.startsWith(`  ${name}:\n`)) ?? "";
+  const jobLevel = (name: string, key: string) =>
+    jobNamed(name).match(new RegExp(`^ {4}${key}: (.+)$`, "m"))?.[1] ?? "";
+
+  it("starts from a green push CI run on next, with one hourly cron and no hour check", () => {
+    expect(workflow).toMatch(/workflow_run:\n {4}workflows: \[CI\]\n {4}types: \[completed\]\n {4}branches: \[next\]/);
+    expect(workflow.match(/- cron: "[^"]+"/g)).toEqual(['- cron: "17 * * * *"']);
+    expect(workflow).toContain(
+      "if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')",
+    );
+    expect(workflow).not.toContain("TZ=America/New_York");
+    expect(workflow).not.toContain("date +%H");
+    expect(workflow).not.toContain("START_HOUR_ET");
+    expect(stepNamed("Run once a day")).toBe("");
+    expect(workflow.toLowerCase()).not.toContain("tiny");
+  });
+
+  it("runs one release at a time and never cancels the one that runs", () => {
+    expect(workflow).toMatch(/concurrency:\n {2}group: release\n {2}cancel-in-progress: false/);
+  });
+
+  it("prints nothing to release and opens no PR when next equals main", () => {
+    const plan = stepNamed("Decide what to release");
+    expect(plan).toMatch(/if \[ "\$action" = "skip" \]; then\n\s+echo "nothing to release"\n\s+echo "STOP=1"/);
+    for (const name of ["Write the release PR body", "Open the release PR"]) {
+      expect(stepNamed(name), name).toContain("env.STOP != '1'");
+    }
+  });
+
+  it("saves a D1 Time Travel bookmark right before the merge, and holds the release without one", () => {
+    const names = steps.map((step) => step.split("\n")[0]);
+    const bookmarkName = "name: Save the D1 Time Travel bookmark before the migration";
+    const at = names.indexOf(bookmarkName);
+    expect(at).toBeGreaterThan(names.indexOf("name: Wait for the release PR's checks to be green"));
+    expect(at).toBe(names.indexOf("name: Merge the release PR") - 1);
+    const bookmark = stepNamed("Save the D1 Time Travel bookmark");
+    expect(bookmark).toContain("env.STOP != '1' && env.DRY_RUN != 'true'");
+    expect(bookmark).toContain('[ ! -s "$RUNNER_TEMP/migrations.txt" ]');
+    expect(bookmark).toContain("wrangler d1 time-travel info");
+    expect(bookmark).toContain("--bookmark=");
+    expect(bookmark).toContain("ISSUE_TITLE=Release held: D1 Time Travel bookmark unknown");
+  });
+
+  it("makes ci.yml run on pushes to main and next, and deploy only from main", () => {
+    expect(ci).toMatch(/push:\n {4}branches: \[main, next\]/);
+    expect(ci).toContain("if: github.event_name == 'push' && github.ref == 'refs/heads/main'");
+  });
+
+  it("makes ci.yml always run check, skip e2e only on a reused result, and deploy only when both are settled", () => {
+    expect(jobNamed("check")).toContain("run: npm run ci");
+    expect(jobNamed("check")).not.toMatch(/^ {4}(needs|if):/m);
+
+    expect(jobLevel("e2e", "needs")).toBe("e2e-proof");
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, matched as written in ci.yml
+    expect(jobLevel("e2e", "if")).toBe("${{ !cancelled() && needs.e2e-proof.outputs.reuse != 'true' }}");
+
+    expect(jobLevel("deploy", "needs")).toBe("[check, e2e-proof, e2e]");
+    expect(jobLevel("deploy", "if")).toBe(
+      "github.event_name == 'push' && github.ref == 'refs/heads/main' && !cancelled() && needs.check.result == 'success' && (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && needs.e2e-proof.result == 'success' && needs.e2e-proof.outputs.reuse == 'true'))",
+    );
+
+    const proof = jobNamed("e2e-proof");
+    expect(proof).toMatch(/\n {4}permissions:\n {6}contents: read\n {6}actions: read\n {4}\S/);
+    expect(proof).toMatch(/\n {6}reuse: \$\{\{ steps\.proof\.outputs\.reuse \}\}\n/);
+    expect(proof).toMatch(/id: proof\n[\s\S]*run: node scripts\/e2e-proof\.mjs/);
+  });
+
+  it("#1051: reports the four required e2e checks on a pull request that reuses the browser suite, never on a push", () => {
+    const shards = (name: string) => jobNamed(name).match(/^ {8}shard: (.+)$/m)?.[1];
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, matched as written in ci.yml
+    expect(jobLevel("e2e-reused", "name")).toBe("e2e ${{ matrix.shard }}/4");
+    expect(jobLevel("e2e-reused", "name")).toBe(jobLevel("e2e", "name"));
+    expect(shards("e2e-reused")).toBe("[1, 2, 3, 4]");
+    expect(shards("e2e-reused")).toBe(shards("e2e"));
+
+    expect(jobLevel("e2e-reused", "needs")).toBe("e2e-proof");
+    expect(jobLevel("e2e-reused", "if")).toBe(
+      "github.event_name == 'pull_request' && needs.e2e-proof.outputs.reuse == 'true'",
+    );
+
+    const reusedSteps = jobNamed("e2e-reused")
+      .split(/\n {6}- /)
+      .slice(1);
+    expect(reusedSteps).toHaveLength(1);
+    expect(reusedSteps[0]).toMatch(/^run: echo "/);
+    expect(jobNamed("e2e-reused")).not.toMatch(/uses:|container:/);
+  });
+
+  it("has exactly the four job permissions", () => {
+    const permissions = workflow
+      .match(/ {4}permissions:\n((?: {6}.+\n)+)/)?.[1]
+      .trim()
+      .split(/\n\s*/);
+    expect(permissions).toEqual(["contents: read", "issues: write", "pull-requests: write", "actions: read"]);
+  });
+
+  it("uses RELEASE_TOKEN only for the release PR and the sync, after the empty-token check, and never echoes a secret", () => {
+    const uses = steps.filter((step) => step.includes("secrets.RELEASE_TOKEN")).map((step) => step.split("\n")[0]);
+    expect(uses).toEqual([
+      "name: Release token is set",
+      "name: Open the release PR",
+      "name: Merge the release PR",
+      "name: Open the sync PR",
+      "name: Merge the sync PR into next",
+    ]);
+    const asGhToken = /GH_TOKEN: \$\{\{ secrets\.RELEASE_TOKEN \}\}/;
+    expect(stepNamed("Open the release PR")).toMatch(asGhToken);
+    expect(stepNamed("Merge the release PR")).toMatch(asGhToken);
+    expect(workflow).not.toMatch(/echo[^\n]*secrets\./);
+  });
+
+  it("skips every writing step in a dry run", () => {
+    expect(workflow).toMatch(
+      /DRY_RUN: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.dry_run == true \}\}/,
+    );
+    for (const name of [
+      "Write the release PR body",
+      "Open the release PR",
+      "Save the D1 Time Travel bookmark",
+      "Merge the release PR",
+      "Read the merge commit",
+      "Open the sync PR",
+      "Merge the sync PR into next",
+      "Report a failed live check",
+      "Open the issue",
+    ]) {
+      expect(stepNamed(name), name).toContain("env.DRY_RUN != 'true'");
+    }
+  });
+
+  it("judges changes and migrations by two-dot content diffs", () => {
+    const plan = stepNamed("Decide what to release");
+    expect(plan).toContain("git diff --quiet origin/main origin/next");
+    expect(plan).toContain("git diff --name-status --diff-filter=A origin/main origin/next -- migrations/");
+  });
+
+  it("finds the deploy run by the merge commit, and never mentions or runs a rollback", () => {
+    const find = stepNamed("Find the deploy run");
+    expect(find).toContain('--commit "$MERGE_SHA"');
+    expect(steps.filter((step) => step.includes("mergeCommit"))).toEqual([stepNamed("Read the merge commit")]);
+    expect(find).toContain("RUN_APPEAR_TIMEOUT_MINUTES * 60");
+    expect(find).toContain("ISSUE_TITLE=Release: deploy run not found");
+    expect(workflow).not.toMatch(/roll(s|ed|ing)?[ -]?back/i);
+    const report = stepNamed("Report a failed live check");
+    expect(report).toContain("steps.live.outputs.healthy == 'false'");
+    expect(report).not.toMatch(/CLOUDFLARE|wrangler/);
+    expect(steps.at(-1)).toContain("if: always() && env.ISSUE_TITLE != ''");
+  });
+
+  it("gives the deploy run time for its second walk, within the job's own limit", () => {
+    expect(workflow).toContain("DEPLOY_TIMEOUT_MINUTES: 85");
+  });
+});
+
+describe("what the release writes when the deploy went wrong", () => {
+  const REPORT_JOB = "Report the broken live site";
+  let folder = "";
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), "release-step-"));
+  });
+  afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+  /** Runs a step's script as GitHub does, with `gh` answering from a fixed run. Returns its exit code and GITHUB_ENV. */
+  function runStep(name: string, run: { conclusion?: string; jobs?: { name: string; conclusion: string }[] } = {}) {
+    const script = (stepNamed(name).split("\n        run: |\n")[1] ?? "").replace(/^ {10}/gm, "");
+    writeFileSync(join(folder, "run.json"), JSON.stringify({ status: "completed", ...run }));
+    // `gh run view <id> --json <field> --jq <filter>`; without that field the call fails, as an API error does.
+    const gh = `#!/usr/bin/env bash\njq -e --arg field "$5" 'has($field)' "${folder}/run.json" > /dev/null || exit 1\njq -r "$7" "${folder}/run.json"\n`;
+    writeFileSync(join(folder, "gh"), gh, { mode: 0o755 });
+    const env: NodeJS.ProcessEnv = {
+      NODE_ENV: "test",
+      PATH: `${folder}:${process.env.PATH}`,
+      GITHUB_ENV: join(folder, "env"),
+      RUNNER_TEMP: folder,
+      DEPLOY_TIMEOUT_MINUTES: "1",
+      POLL_SECONDS: "0",
+      RUN_ID: "7",
+      RUN_URL: "https://github.example/runs/7",
+      PR_URL: "https://github.example/pull/9",
+    };
+    const { status } = spawnSync("bash", ["-eo", "pipefail", "-c", script], { env, encoding: "utf8" });
+    return { status, written: existsSync(env.GITHUB_ENV ?? "") ? readFileSync(env.GITHUB_ENV ?? "", "utf8") : "" };
+  }
+
+  it("goes on after a green deploy run", () => {
+    expect(runStep("Wait for the deploy run", { conclusion: "success" })).toEqual({ status: 0, written: "" });
+  });
+
+  it("opens no second issue when ci.yml reported the broken live site", () => {
+    const jobs = [
+      { name: "deploy", conclusion: "failure" },
+      { name: REPORT_JOB, conclusion: "success" },
+    ];
+    const { status, written } = runStep("Wait for the deploy run", { conclusion: "failure", jobs });
+    expect(status).toBe(0);
+    expect(written).toBe("STOP=1\n");
+  });
+
+  it.each([
+    ["the report job was skipped", [{ name: REPORT_JOB, conclusion: "skipped" }]],
+    ["the report job failed", [{ name: REPORT_JOB, conclusion: "failure" }]],
+    ["the jobs cannot be read", undefined],
+  ])("opens its own issue for a red deploy run when %s", (_case, jobs) => {
+    const { status, written } = runStep("Wait for the deploy run", { conclusion: "failure", ...(jobs && { jobs }) });
+    expect(status).toBe(0);
+    expect(written).toContain("STOP=1\n");
+    expect(written).toContain("ISSUE_TITLE=Release: deploy run failed\n");
+    expect(written).toContain("The deploy run ended failure: https://github.example/runs/7");
+  });
+
+  it("looks for the report job by the name it has in ci.yml", () => {
+    expect(ci).toContain(`\n    name: ${REPORT_JOB}\n`);
+    expect(stepNamed("Wait for the deploy run")).toContain(`select(.name == "${REPORT_JOB}")`);
+  });
+
+  it("asks to fix a failed live check forward, and names the migrations of the release", () => {
+    writeFileSync(join(folder, "migrations.txt"), "");
+    const plain = runStep("Report a failed live check");
+    expect(plain.status).toBe(1);
+    expect(plain.written).toContain("ISSUE_TITLE=Release: site or health check failed\n");
+    expect(plain.written).toContain("fix the fault and deploy again");
+    expect(plain.written).toContain("https://github.example/pull/9");
+    expect(plain.written).toContain("https://github.example/runs/7");
+    expect(plain.written).not.toContain("migration");
+
+    writeFileSync(join(folder, "migrations.txt"), "migrations/0060_a.sql\nmigrations/0061_b.sql\n");
+    const migrated = runStep("Report a failed live check");
+    expect(migrated.status).toBe(1);
+    expect(migrated.written).toContain("(migrations/0060_a.sql migrations/0061_b.sql)");
+    expect(migrated.written).toContain("bookmark is in the release PR's comment");
+  });
+});
+
+describe("the release workflow's sync steps", () => {
+  const names = steps.map((step) => step.split("\n")[0]);
+
+  it("reads the merge commit and opens the sync PR between the merge and the deploy run", () => {
+    const merge = names.indexOf("name: Merge the release PR");
+    expect(names.slice(merge, merge + 4)).toEqual([
+      "name: Merge the release PR",
+      "name: Read the merge commit",
+      "name: Open the sync PR",
+      "name: Find the deploy run",
+    ]);
+  });
+
+  it("merges the sync PR into next after the release is live, right before the final issue step", () => {
+    const at = names.indexOf("name: Merge the sync PR into next");
+    expect(at).toBe(names.indexOf("name: Release is live") + 1);
+    expect(at).toBe(names.length - 2);
+  });
+
+  it("allows 230 minutes, with 60 minutes for the sync PR's checks", () => {
+    expect(workflow).toContain("timeout-minutes: 230");
+    expect(workflow).toContain("SYNC_CHECKS_TIMEOUT_MINUTES: 60");
+  });
+});
+
+describe("the commands the workflow calls", () => {
+  it("lists added migrations from git's name-status lines", () => {
+    expect(cli(["added-migrations"], "A\tmigrations/0042_x.sql\nM\tsrc/a.ts\n")).toBe("migrations/0042_x.sql\n");
+  });
+
+  it("answers the action and the checks verdict", () => {
+    const input = JSON.stringify({ hasChanges: true, addedMigrations: [] });
+    expect(cli(["action"], input)).toBe("release\n");
+    expect(cli(["verdict"], "[]")).toBe("pending\n");
+    expect(cli(["verdict"], JSON.stringify([{ status: "COMPLETED", conclusion: "SUCCESS" }]))).toBe("green\n");
+  });
+
+  it("writes the PR body, ending with one newline", () => {
+    const body = cli(["body"], JSON.stringify({ files: ["src/a.ts"], commits: ["A"] }));
+    expect(body).toMatch(/- `src\/a\.ts`\n\n## Commits\n- A\n$/);
+  });
+});

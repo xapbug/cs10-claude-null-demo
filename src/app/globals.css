@@ -1,0 +1,445 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-bright: var(--success-bright);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-band-1: var(--band-1);
+  --color-band-2: var(--band-2);
+  --color-band-3: var(--band-3);
+  --color-tint: var(--tint);
+  --color-tint-hover: var(--tint-hover);
+  --color-tint-edge: var(--tint-edge);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-fill: var(--amber-fill);
+  --color-ink: var(--foreground);
+}
+
+/* Theme styles: one palette, light and dark (the colour presets were removed on 2026-10-22). */
+:root {
+  /* Daylight (v5, 2026-11-08, Vela's redesign): a soft warm-grey paper page (no white glare), near-white sheets drawn
+     with ONE hairline edge instead of a floating shadow, graphite ink, and the same ONE ocean-blue accent (the hour
+     hand, the owner's choice of 2026-10-24). Lines are thin and close to the panel colour; colour stays rare. Green only
+     for good news, red only for problems. The token is still called "amber" so every screen follows without renaming:
+     it is the accent, whatever its hue. */
+  --radius: 0.75rem;
+  --background: #ebe9e3;
+  --foreground: #15181f;
+  --card: #fdfcfa;
+  --card-foreground: #15181f;
+  --popover: #fdfcfa;
+  --popover-foreground: #15181f;
+  --primary: #15181f;
+  --primary-foreground: #f4f3ef;
+  --secondary: #ecebe5;
+  --secondary-foreground: #15181f;
+  --muted: #ecebe5;
+  --muted-foreground: #585d66; /* 6.2:1 on the sheet, 5.2:1 on muted */
+  --accent: #ecebe5;
+  --accent-foreground: #15181f;
+  --destructive: #b8402c;
+  --amber: #2563c9;
+  --amber-soft: #e8eefa;
+  /* Big accent surfaces (the main button, the latest month bar) and small marks (today's date, a dot) share one hue. */
+  --amber-fill: var(--amber);
+  /* Layers: page < card < control, so each step reads apart. A control edge keeps 3:1 against the card it sits on.
+     Colours carry a meaning: pale blue = quick add (the minute buttons), neutral grey = Cancel. */
+  --control: #ffffff;
+  --control-edge: #8b8f97;
+  --field: #f3f2ee;
+  --chip-bg: #e4ecfa;
+  --chip-edge: #6a8cd2;
+  --chip-ink: #1d4fa6;
+  --cancel-bg: #dddbd3;
+  --cancel-ink: #15181f;
+  /* Success is Bright Optimistic Green #50B83C. On white it is only 2.5:1, too pale for words, so it is used for icons,
+     bars and fills (--success-bright) and the same hue, darker, writes the words (--success, 7:1). */
+  --success-bright: #50b83c;
+  --success: oklch(0.45 0.13 141);
+  --success-soft: oklch(0.955 0.05 141);
+  --border: #dcd9d1;
+  --input: #d6d4cc;
+  --ring: #2563c9;
+  --chart-1: #15181f;
+  --chart-2: #6aa9d8;
+  --chart-3: #2563c9;
+  --chart-4: #1fa971;
+  --chart-5: #585d66;
+  --sidebar: #f4f3ef;
+  --sidebar-foreground: #15181f;
+  --sidebar-primary: #15181f;
+  --sidebar-primary-foreground: #f4f3ef;
+  --sidebar-accent: #ecebe5;
+  --sidebar-accent-foreground: #15181f;
+  --sidebar-border: #dcd9d1;
+  --sidebar-ring: #2563c9;
+  /* Sheets lie flat on the page: a hairline edge does the work, the shadow is only a breath under it. */
+  --shadow-sheet: 0 1px 2px rgb(27 31 39 / 0.04), 0 8px 24px -18px rgb(27 31 39 / 0.12);
+
+  /* Header shades. A card's header is a light tint of its text colour over the card colour (2026-10-21: white headers
+     made a project tile's header look like its body). Subtle on purpose (the 8-12% greys looked heavy). One place. */
+  --band-1: color-mix(in oklab, var(--foreground) 3%, var(--card));
+  --band-2: color-mix(in oklab, var(--foreground) 3%, var(--card));
+  --band-3: color-mix(in oklab, var(--foreground) 4%, var(--card));
+
+  /* A soft tint of the accent (a picked day, a selected pill, a few plain links styled as buttons). A coloured accent can carry a strong tint; a
+     near-black or black one turns it heavy grey, so the neutral palettes use a much weaker mix (set just below). */
+  --tint-strength: 18%;
+  --tint-hover-strength: 28%;
+  --tint-edge-strength: 35%;
+  --heat-base: 6%;
+  --heat-range: 28%;
+  --tint: color-mix(in oklab, var(--primary) var(--tint-strength), var(--background));
+  --tint-hover: color-mix(in oklab, var(--primary) var(--tint-hover-strength), var(--background));
+  --tint-edge: color-mix(in oklab, var(--primary) var(--tint-edge-strength), var(--background));
+
+  /* fonts */
+  /* System stack, same for text and headings (SF Pro on Apple). Mono is JetBrains Mono (loaded). */
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-system);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: var(--font-system);
+}
+
+:root {
+  --tint-strength: 5%;
+  --tint-hover-strength: 9%;
+  --tint-edge-strength: 22%;
+  --heat-base: 3%;
+  --heat-range: 11%;
+}
+
+.dark {
+  /* Night Shift (v5, 2026-11-08): the owner's own night palette (the Lens board): a blue-grey page, never black,
+     panels one step up, thin lines close to the panel, a soft blue accent, and bright white text that lights up the
+     dark (not a dim grey). */
+  --background: #111317;
+  --foreground: #f2f4f8;
+  --card: #1f232a;
+  --card-foreground: #f2f4f8;
+  --popover: #232730;
+  --popover-foreground: #f2f4f8;
+  --primary: #f2f4f8;
+  --primary-foreground: #16181d;
+  --secondary: #23272e;
+  --secondary-foreground: #f2f4f8;
+  --muted: #23272e;
+  --muted-foreground: #a7afbc; /* 7.6:1 on the panel */
+  --accent: #23272e;
+  --accent-foreground: #f2f4f8;
+  --destructive: #ff8a78;
+  --amber: #7aa2f7;
+  --amber-soft: #1d2433;
+  --amber-fill: var(--amber);
+  --control: #2a2f38;
+  --control-edge: #68717f;
+  --field: #15181d;
+  --chip-bg: #26334d;
+  --chip-edge: #5b7fc9;
+  --chip-ink: #b9cdfb;
+  --cancel-bg: #474e5b;
+  --cancel-ink: #ffffff;
+  --success-bright: #50b83c;
+  --success: oklch(0.8 0.17 141);
+  --success-soft: oklch(0.3 0.07 141);
+  --border: #343a45;
+  --input: #333843;
+  --ring: #7aa2f7;
+  --chart-1: #f2f4f8;
+  --chart-2: #7fb8e4;
+  --chart-3: #7aa2f7;
+  --chart-4: #8cc89b;
+  --chart-5: #a7afbc;
+  --sidebar: #16181d;
+  --sidebar-foreground: #f2f4f8;
+  --sidebar-primary: #f2f4f8;
+  --sidebar-primary-foreground: #16181d;
+  --sidebar-accent: #23272e;
+  --sidebar-accent-foreground: #f2f4f8;
+  --sidebar-border: #2e333c;
+  --sidebar-ring: #7aa2f7;
+  --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+/* An invoice sheet settling onto the page, and a PAID stamp landing on it. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-0.4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-10deg) scale(1.6);
+  }
+  to {
+    opacity: 0.9;
+    transform: rotate(-10deg) scale(1);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Headings use the display face, a little tighter. Small card titles included, so the page reads as one voice. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  h1 {
+    letter-spacing: -0.03em;
+  }
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  /* Icon colours: neutral by default (an icon takes its text colour), and coloured only where the colour carries a
+     meaning: green for done, paid and confirmed, red for remove, stop and problems, yellow for warnings. Everything
+     else stays quiet so the accent and the status colours stand out. These sit in the base layer, so a utility class
+     on an icon still wins, and icons on a solid primary surface keep that surface's text colour (below). */
+  :is(.lucide-check, .lucide-circle-check, .lucide-shield-check) {
+    color: var(--success-bright);
+  }
+  :is(.lucide-trash-2, .lucide-octagon-x, .lucide-circle-alert, .lucide-ban) {
+    @apply text-rose-600 dark:text-rose-400;
+  }
+  :is(.lucide-triangle-alert) {
+    @apply text-yellow-600 dark:text-yellow-400;
+  }
+  .bg-primary .lucide,
+  .bg-primary.lucide {
+    color: inherit;
+  }
+
+  /* Phones: the template's compact sizes (14px text, 32px buttons) are small on a 412px-wide screen,
+     so scale every rem-based size up one step. Desktop is untouched. */
+  @media (max-width: 767px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+}
+
+/* Sideways overscroll is off (no accidental back-swipe); vertical stays normal so pulling down refreshes the page. */
+html {
+  overscroll-behavior-x: none;
+}
+
+html:has([data-landing-page]) {
+  view-transition-name: none;
+}
+
+[data-landing-dashboard-preview] {
+  view-transition-name: landing-dashboard-preview;
+}
+
+::view-transition-group(landing-dashboard-preview) {
+  animation-duration: 360ms;
+  animation-timing-function: ease-out;
+}
+
+.disable-transitions * {
+  transition: none !important;
+}
+
+/* Phones: iOS Safari zooms the page when a field under 16px gets focus. Inputs are already text-base; native selects
+   used text-sm, so give them the same size (unlayered so it wins over the utility). */
+@media (max-width: 767px) {
+  select:not([multiple]) {
+    font-size: 1rem;
+  }
+}
+
+/* Taps act at once: no double-tap-to-zoom delay on controls. */
+a,
+button,
+select,
+summary,
+label,
+input,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* The drop-down arrow for NativeSelect: a rounded chevron in a quiet grey (works on light and dark fields). */
+.field-chevron {
+  /* A plain chevron in the text colour (ink in light mode, white in dark mode), no chip behind it. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='rgb(18 21 27 / .8)' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+}
+/* An invoice is white paper in every theme: the client gets a white page, so the preview of "what your client sees"
+   stays light in dark mode too (walkthrough 2026-10-25). These are the light theme's values. */
+.paper {
+  --background: #f4f3ef;
+  --foreground: #15181f;
+  --card: #ffffff;
+  --card-foreground: #15181f;
+  --muted: #f1f0eb;
+  --muted-foreground: #585d66;
+  --border: #dcd9d1;
+  --destructive: #c8442f;
+  --success: oklch(0.45 0.13 141);
+  --success-soft: oklch(0.955 0.05 141);
+  --shadow-sheet: 0 1px 2px rgb(27 31 39 / 0.04);
+  --control: #ffffff;
+  --control-edge: #8b8f97;
+  --field: #f3f2ee;
+  --chip-bg: #e4ecfa;
+  --chip-edge: #6a8cd2;
+  --chip-ink: #1d4fa6;
+  --cancel-bg: #dddbd3;
+  --cancel-ink: #15181f;
+  color: var(--foreground);
+  color-scheme: light;
+}
+
+.dark .field-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='rgb(255 255 255 / .85)' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* The time ticket slides down into the timer strip, like a receipt being printed. */
+@keyframes ticket-print {
+  from {
+    transform: translateY(-28px);
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+/* The timer strip's recording dot blinks slowly while a timer runs. */
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The Log time card's "Say it" mic while it listens: a soft ring swells and fades. Only under motion-safe; reduced
+   motion keeps it still (the filled button and aria-pressed still say it listens). */
+@keyframes mic-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--foreground) 14%, transparent);
+  }
+}
+
+/* The spinner (components/ui/spinner.tsx): each of its 12 spokes fades from full to faint, 1/12 s after the one before,
+   so a wave of brightness runs round still spokes. Only under motion-safe; reduced motion keeps a still picture. */
+@keyframes spinner-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* Home page: the colour glows drift slowly, and a gradient band shifts across its colours. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, 24px, 0) scale(1.08);
+  }
+}
+@keyframes hue-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* v5 surfaces (2026-11-08): every bordered card lies flat on the paper, drawn by one hairline edge in the line colour
+   and only a breath of shadow (v4 floated them on a soft shadow with a faded edge). One rule, so all the cards drawn as "border bg-card" follow without each file changing.
+   Low specificity (:where), so a card that sets its own shadow or ring still wins. */
+@layer components {
+  :where(.bg-card.border):where(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border-color: var(--border);
+    box-shadow: var(--shadow-sheet);
+  }
+}
+
+/* The home page's own surfaces (2026-11-08, v5). Mixed only from the theme's tokens, so light and dark both follow and
+   no new colour enters the palette: the page is the paper, and the bands between sections are one step lighter (a step
+   up in the dark), each drawn with a hairline edge. The hero's picture is a drawing (components/inbox-picture.tsx); the
+   faint grid and the glow behind the headline were removed. */
+.landing {
+  --landing-page: var(--background);
+  --landing-band: color-mix(in oklab, var(--card) 70%, var(--background));
+}
+.dark .landing {
+  --landing-page: var(--background);
+  --landing-band: color-mix(in oklab, var(--card) 60%, var(--background));
+}

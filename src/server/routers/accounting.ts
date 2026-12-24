@@ -82,12 +82,12 @@ export const accountingRouter = router({
           totalCents: r.total_cents,
           notes: snap.notes ?? "",
           client: {
-            name: snap.client.name,
-            legalName: snap.client.legalName ?? null,
-            address: snap.client.address ?? null,
+            name: snap.client?.name ?? "",
+            legalName: snap.client?.legalName ?? null,
+            address: snap.client?.address ?? null,
             email: r.client_id ? (emails.get(r.client_id) ?? null) : null,
           },
-          lines: snap.lines.map((l) => ({
+          lines: (snap.lines ?? []).map((l) => ({
             project: l.project,
             minutes: l.minutes,
             rateCents: l.rateCents,

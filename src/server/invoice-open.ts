@@ -15,7 +15,7 @@ export async function openInvoice(ctx: Pick<Context, "prisma"> & { userId: strin
   // Invoices issued before clients had a full name / address / logo have none of those keys
   // (a deliberately empty value is stored as null, not absent). Backfill them once from the
   // client's current details and freeze the result, so the old PDF isn't stuck without them.
-  const legacy = !("legalName" in snapshot.client) && !("address" in snapshot.client) && !("logo" in snapshot.client);
+  const legacy = Boolean(snapshot.client) && !("legalName" in snapshot.client) && !("address" in snapshot.client) && !("logo" in snapshot.client);
   if (legacy && inv.client_id) {
     const client = await ctx.prisma.client.findFirst({ where: { id: inv.client_id, user_id: ctx.userId } });
     if (client) {
@@ -34,7 +34,7 @@ export async function openInvoice(ctx: Pick<Context, "prisma"> & { userId: strin
 
   // Invoices issued before "how to pay" existed have no such key (an empty value is stored as
   // null). Backfill once from the account's current instructions and freeze the result.
-  if (!("paymentInstructions" in snapshot.seller)) {
+  if (snapshot.seller && !("paymentInstructions" in snapshot.seller)) {
     const user = await ctx.prisma.authUser.findUnique({
       where: { id: ctx.userId },
       select: { payment_instructions: true },

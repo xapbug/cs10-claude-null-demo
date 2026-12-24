@@ -71,7 +71,7 @@ export const accountingRouter = router({
       for (const c of clientGroups.flat()) emails.set(c.id, c.email);
 
       const invoices: AccountingInvoice[] = page.map((r) => {
-        const snap = (() => { try { return JSON.parse(r.snapshot); } catch { return {}; } })() as InvoiceSnapshot;
+        const snap = (() => { try { const __p = JSON.parse(r.snapshot); return __p && typeof __p === 'object' && !Array.isArray(__p) ? __p : {}; } catch { return {}; } })() as InvoiceSnapshot;
         return {
           number: r.number,
           issueDate: r.issue_date,
@@ -82,12 +82,12 @@ export const accountingRouter = router({
           totalCents: r.total_cents,
           notes: snap.notes ?? "",
           client: {
-            name: snap.client?.name ?? "",
-            legalName: snap.client?.legalName ?? null,
-            address: snap.client?.address ?? null,
+            name: snap?.client?.name ?? "",
+            legalName: snap?.client?.legalName ?? null,
+            address: snap?.client?.address ?? null,
             email: r.client_id ? (emails.get(r.client_id) ?? null) : null,
           },
-          lines: (snap.lines ?? []).map((l) => ({
+          lines: (Array.isArray(snap.lines) ? snap.lines : []).map((l) => ({
             project: l.project,
             minutes: l.minutes,
             rateCents: l.rateCents,

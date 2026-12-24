@@ -1,3 +1,4 @@
+"use client";
 import type { ComponentProps, ReactNode } from "react";
 
 import { PeriodStepper } from "@/components/period-stepper";

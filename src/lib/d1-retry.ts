@@ -56,7 +56,7 @@ function wrapStatement(stmt: Statement, sql: string): Statement {
         return (...args: unknown[]) =>
           writeLogged(() => (target[prop] as (...a: unknown[]) => Promise<unknown>).apply(target, args), sql);
       const value = Reflect.get(target, prop, target);
-      return typeof value === "function" ? value.bind(target) : value;
+      return typeof value === "function" ? value?.bind(target) : value;
     },
   });
   real.set(wrapped, stmt);
@@ -115,7 +115,7 @@ export function retryTransientD1(DB: D1Database): D1Database {
       if (prop === "prepare") return (sql: string) => wrapStatement(target.prepare(sql), sql);
       if (prop === "batch") return (statements: Statement[]) => target.batch(statements.map((s) => real.get(s) ?? s));
       const value = Reflect.get(target, prop, target);
-      return typeof value === "function" ? value.bind(target) : value;
+      return typeof value === "function" ? value?.bind(target) : value;
     },
   });
 }

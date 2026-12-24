@@ -97,7 +97,7 @@ export async function checkAuthorizeRequest(
   const client = await prisma.oauthClient.findUnique({ where: { id: p.client_id } });
   if (!client)
     return { kind: "fatal", message: "This app is not registered with UseHourly. Start again from the app." };
-  const registered = JSON.parse(client.redirect_uris) as string[];
+  const registered = (() => { try { return JSON.parse(client.redirect_uris); } catch { return []; } })() as string[];
   if (!registered.includes(p.redirect_uri)) {
     return {
       kind: "fatal",

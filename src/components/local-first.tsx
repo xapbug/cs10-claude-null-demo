@@ -94,6 +94,7 @@ export function LocalFirst({ userId, isDemo }: { userId: string; isDemo: boolean
         () => document.removeEventListener("visibilitychange", onVisible),
         () => channel?.close(),
       );
+    clearInterval(timer);
     })();
 
     return () => {

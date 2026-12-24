@@ -1,3 +1,4 @@
+"use client";
 import { HeaderCard } from "@/components/header-card";
 import { Button } from "@/components/ui/button";
 import { eventText, eventTime, type InboxEvent } from "@/lib/inbox";

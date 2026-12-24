@@ -128,7 +128,7 @@ export function withSummaries<T extends SummaryRow>(ctx: Reader, rows: T[]) {
         select: { snapshot: true },
       });
       if (!row) return r;
-      const text = summarizeInvoice(JSON.parse(row.snapshot) as InvoiceSnapshot);
+      const text = summarizeInvoice((() => { try { return JSON.parse(row.snapshot); } catch { return {}; } })() as InvoiceSnapshot);
       if (text) await ctx.prisma.invoice.update({ where: { id: r.id, user_id: ctx.userId }, data: { summary: text } });
       return { ...r, summary: text };
     }),
@@ -173,7 +173,7 @@ export async function readAllInvoicesPage(
   return {
     ...page,
     items: items.map(({ snapshot, ...row }) =>
-      isFull && snapshot ? { ...row, snapshot: JSON.parse(snapshot) as InvoiceSnapshot } : row,
+      isFull && snapshot ? { ...row, snapshot: (() => { try { return JSON.parse(snapshot); } catch { return {}; } })() as InvoiceSnapshot } : row,
     ),
   };
 }

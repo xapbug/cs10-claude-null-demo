@@ -138,7 +138,7 @@ export const agentLogRouter = router({
       );
       const newestFirst = rowsSchema
         .parse(found.flat())
-        .map(({ event }) => withTime(loggedEventSchema.parse(JSON.parse(event))))
+        .map(({ event }) => withTime(loggedEventSchema.parse((() => { try { return JSON.parse(event); } catch { return {}; } })())))
         .sort((a, b) => (a.id < b.id ? 1 : -1)) // the plain text order SQLite uses, never localeCompare
         .slice(0, LOG_PAGE + 1);
       return toPage(newestFirst, LOG_PAGE);

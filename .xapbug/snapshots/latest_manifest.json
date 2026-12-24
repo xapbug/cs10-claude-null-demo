@@ -1,0 +1,58 @@
+{
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/app/(main)/auth/_components/turnstile-widget.tsx": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/turnstile-widget.tsx.1798081159386.bak",
+    "createdAt": "2026-12-24T02:59:19.388Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/app/(main)/dashboard/inbox/_components/inbox-log-card.tsx": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/inbox-log-card.tsx.1798081175199.bak",
+    "createdAt": "2026-12-24T02:59:35.199Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/app/(main)/dashboard/month/_components/month-calendar-tile.tsx": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/month-calendar-tile.tsx.1798081188416.bak",
+    "createdAt": "2026-12-24T02:59:48.417Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/app/(main)/dashboard/month/_components/month-day-cell.tsx": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/month-day-cell.tsx.1798081200785.bak",
+    "createdAt": "2026-12-24T03:00:00.786Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/app/(main)/dashboard/report/_components/report-body.tsx": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/report-body.tsx.1798081213449.bak",
+    "createdAt": "2026-12-24T03:00:13.450Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/components/local-first.tsx": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/local-first.tsx.1798081225526.bak",
+    "createdAt": "2026-12-24T03:00:25.527Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/lib/d1-retry.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/d1-retry.ts.1798081237939.bak",
+    "createdAt": "2026-12-24T03:00:37.940Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/invoice-history.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/invoice-history.ts.1798081250395.bak",
+    "createdAt": "2026-12-24T03:00:50.395Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/invoice-open.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/invoice-open.ts.1798081262900.bak",
+    "createdAt": "2026-12-24T03:01:02.901Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/oauth.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/oauth.ts.1798081275372.bak",
+    "createdAt": "2026-12-24T03:01:15.372Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/routers/accounting.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/accounting.ts.1798081287802.bak",
+    "createdAt": "2026-12-24T03:01:27.803Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/routers/agent-log.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/agent-log.ts.1798081299999.bak",
+    "createdAt": "2026-12-24T03:01:39.999Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/routers/question.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/question.ts.1798081312195.bak",
+    "createdAt": "2026-12-24T03:01:52.196Z"
+  },
+  "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/src/server/unbilled.ts": {
+    "snapPath": "/Users/ahn/.gemini/antigravity/brain/0a0d9527-6001-447d-a024-2eb334724a00/scratch/cs10_github_repo/.xapbug/snapshots/unbilled.ts.1798081324422.bak",
+    "createdAt": "2026-12-24T03:02:04.422Z"
+  }
+}

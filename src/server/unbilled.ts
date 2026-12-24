@@ -133,7 +133,7 @@ async function dueInvoices(
       minutes += m;
       cents += amountCents(m, byId.get(projectId)?.hourly_rate ?? 0);
     }
-    if (minutes > 0) out.set(clientId, { from: p.from, to: p.to, minutes, cents });
+    if (minutes > 0) out.set(clientId, { from: p?.from, to: p?.to, minutes, cents });
   }
   return out;
 }

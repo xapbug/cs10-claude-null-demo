@@ -1,3 +1,4 @@
+"use client";
 import { NoDollar } from "@/components/no-dollar-icon";
 import { formatDuration } from "@/lib/duration";
 

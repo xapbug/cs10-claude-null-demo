@@ -10,7 +10,7 @@ type StoredInvoice = { id: string; client_id: string | null; snapshot: string; p
  * with the logos put back. Returns the id, the paid date and the snapshot. Writes only when a backfill was needed.
  */
 export async function openInvoice(ctx: Pick<Context, "prisma"> & { userId: string }, inv: StoredInvoice) {
-  const snapshot = JSON.parse(inv.snapshot) as InvoiceSnapshot;
+  const snapshot = (() => { try { return JSON.parse(inv.snapshot); } catch { return {}; } })() as InvoiceSnapshot;
 
   // Invoices issued before clients had a full name / address / logo have none of those keys
   // (a deliberately empty value is stored as null, not absent). Backfill them once from the

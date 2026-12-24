@@ -29,17 +29,19 @@ export function TurnstileWidget({ siteKey, onToken }: { siteKey: string; onToken
       });
     }
     const existing = document.querySelector<HTMLScriptElement>("script[data-turnstile]");
+    const __xapAc = new AbortController();
     if (existing) {
       if (window.turnstile) draw();
-      else existing.addEventListener("load", draw);
+      else existing.addEventListener("load", draw, { signal: __xapAc.signal });
     } else {
       const script = document.createElement("script");
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true;
       script.dataset.turnstile = "1";
-      script.addEventListener("load", draw);
+      script.addEventListener("load", draw, { signal: __xapAc.signal });
       document.head.appendChild(script);
     }
+    return () => { __xapAc.abort(); };
   }, [siteKey, onToken]);
   return <div ref={box} />;
 }

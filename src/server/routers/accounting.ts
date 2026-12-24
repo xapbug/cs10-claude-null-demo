@@ -71,7 +71,7 @@ export const accountingRouter = router({
       for (const c of clientGroups.flat()) emails.set(c.id, c.email);
 
       const invoices: AccountingInvoice[] = page.map((r) => {
-        const snap = JSON.parse(r.snapshot) as InvoiceSnapshot;
+        const snap = (() => { try { return JSON.parse(r.snapshot); } catch { return {}; } })() as InvoiceSnapshot;
         return {
           number: r.number,
           issueDate: r.issue_date,

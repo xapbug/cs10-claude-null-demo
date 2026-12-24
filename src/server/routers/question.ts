@@ -62,7 +62,7 @@ type ShownRow = Prisma.AgentQuestionGetPayload<{ select: typeof SHOWN }>;
 
 const shapeQuestion = ({ created_at, answers, ...row }: ShownRow) => ({
   ...row,
-  answers: storedAnswersSchema.parse(JSON.parse(answers)),
+  answers: storedAnswersSchema.parse((() => { try { return JSON.parse(answers); } catch { return {}; } })()),
   asked_at: created_at,
 });
 
@@ -79,7 +79,7 @@ async function closeQuestion(ctx: AccountCtx, id: string, answer: string | null)
     select: { answers: true },
   });
   if (!asked) throw new TRPCError({ code: "NOT_FOUND", message: QUESTION_GONE });
-  if (answer !== null && !storedAnswersSchema.parse(JSON.parse(asked.answers)).includes(answer)) {
+  if (answer !== null && !storedAnswersSchema.parse((() => { try { return JSON.parse(asked.answers); } catch { return {}; } })()).includes(answer)) {
     throw new TRPCError({ code: "BAD_REQUEST", message: NOT_AN_ANSWER });
   }
   const [closed] = closedRowsSchema.parse(
